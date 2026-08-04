@@ -64,6 +64,9 @@ web/public/ds-assets/
 
 # Release script temp files
 .release_notes.md
+
+# scripts/deploy-local.sh log
+.deploy-local.log
 mini-swe-agent/
 
 # Nix
