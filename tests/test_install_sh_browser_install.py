@@ -49,6 +49,23 @@ def test_install_script_supports_skip_browser_flag() -> None:
     assert "--skip-browser Skip Playwright/Chromium install" in text
 
 
+def test_macos_does_not_warn_about_missing_system_dependencies() -> None:
+    """macOS Chromium builds are self-contained — no system deps to install.
+
+    Without a dedicated branch, macOS fell through to the generic case and
+    printed "Playwright does not support automatic dependency installation on
+    macos" plus "Browser tools will not work until dependencies are
+    installed", which is false on macOS and reads like an install failure.
+    """
+    text = INSTALL_SH.read_text()
+
+    assert "                macos)\n" in text
+    macos_branch = text.split("                macos)\n", 1)[1].split(";;", 1)[0]
+    assert "run_browser_install_with_timeout 600 npx playwright install chromium" in macos_branch
+    assert "does not support automatic dependency installation" not in macos_branch
+    assert "Browser tools will not work until dependencies are installed." not in macos_branch
+
+
 def test_install_script_skips_with_deps_when_no_sudo() -> None:
     """Non-sudo users on apt distros must not block on an interactive sudo prompt."""
     text = INSTALL_SH.read_text()

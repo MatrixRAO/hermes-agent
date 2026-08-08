@@ -1666,6 +1666,17 @@ install_node_deps() {
                         log_warn "Playwright browser installation failed — install dependencies above and retry."
                     }
                     ;;
+                macos)
+                    # Playwright's macOS Chromium build is self-contained: there
+                    # are no system libraries to install, and `install-deps` is
+                    # not supported (nor needed) on macOS. Download the browser
+                    # without printing the Linux "install your distro's deps"
+                    # warning, which is false here and reads like a failure.
+                    cd "$INSTALL_DIR" && run_browser_install_with_timeout 600 npx playwright install chromium 2>/dev/null || {
+                        log_warn "Playwright browser installation failed — browser tools will not work."
+                        log_warn "Try running manually: cd $INSTALL_DIR && npx playwright install chromium"
+                    }
+                    ;;
                 *)
                     log_warn "Playwright does not support automatic dependency installation on $DISTRO."
                     log_info "Install Chromium/browser system dependencies for your distribution, then run:"
